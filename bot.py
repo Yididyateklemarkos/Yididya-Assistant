@@ -4,6 +4,7 @@ import os
 import re
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import urllib.error
 
 TOKEN = os.environ.get("BOT_TOKEN", "")
 OWNER_ID = int(os.environ.get("OWNER_ID", "0"))
@@ -93,7 +94,13 @@ def api(method, **params):
         f"https://api.telegram.org/bot{TOKEN}/{method}",
         data=json.dumps(params).encode(),
         headers={"Content-Type": "application/json"})
+   try:
     with urllib.request.urlopen(request, timeout=20) as response:
+        result = response.read()
+except urllib.error.HTTPError as e:
+    print("API ERROR:", e.code)
+    print("API RESPONSE:", e.read().decode())
+    raise
         return json.load(response)
 
 
