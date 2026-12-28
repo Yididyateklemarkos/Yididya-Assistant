@@ -89,19 +89,28 @@ def save(key, value):
         (key, json.dumps(value)))
 
 
+
 def api(method, **params):
     request = urllib.request.Request(
         f"https://api.telegram.org/bot{TOKEN}/{method}",
         data=json.dumps(params).encode(),
-        headers={"Content-Type": "application/json"})
-   try:
-    with urllib.request.urlopen(request, timeout=20) as response:
-        result = response.read()
-except urllib.error.HTTPError as e:
-    print("API ERROR:", e.code)
-    print("API RESPONSE:", e.read().decode())
-    raise
-        return json.load(response)
+        headers={"Content-Type": "application/json"}
+    )
+
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            result = response.read()
+            return json.loads(result)
+
+    except urllib.error.HTTPError as e:
+        print("API ERROR:", e.code)
+        print("API RESPONSE:", e.read().decode())
+        raise
+
+    except urllib.error.URLError as e:
+        print("API CONNECTION ERROR:", e.reason)
+        raise
+
 
 
 def send(chat_id, text, connection=None):
